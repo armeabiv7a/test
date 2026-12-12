@@ -35,7 +35,7 @@ runConfigure() {
   local -a cmd=(
     "../$dir/configure"
     "--target=$TARGET"
-    "--prefix=$PREFIX"
+    "--prefix=$OUT_DIR"
     "$@"
   )
 
