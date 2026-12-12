@@ -28,36 +28,27 @@ err() {
   exit 1
 }
 
-runConfigure() {
-  local dir="$1"
-  shift
-  local -a cmd=(
-    "../$dir/configure"
-    "--target=$TARGET"
-    "--prefix=$OUT_DIR"
-    "$@"
-  )
-
-  "${cmd[@]}"
-}
-
 buildTarget() {
   local dir="$1"
   local args="$2"
 
   [[ -z "$dir" ]] && err "Incorrect source dir: $dir"
+  local -a cmd=(
+    "../$dir/configure"
+    "--target=$TARGET"
+    "--prefix=$OUT_DIR"
+    "$args"
+  )
 
   log "Building $dir for $TARGET..."
   (
     if [[ "$dir" == *"binutils"* ]]; then
-      pwd
-      cd "$BUILD_DIR/build-binutils" && runConfigure "$dir" $args
+      cd "$BUILD_DIR/build-binutils" && "${cmd[@]}"
 
       make -j"$JOBS"
       make -j"$JOBS" install
     elif [[ "$dir" == *"gcc"* ]]; then
-      pwd
-      cd "$BUILD_DIR/build-gcc" && runConfigure "$dir" $args
+      cd "$BUILD_DIR/build-gcc" && "${cmd[@]}"
 
       make -j"$JOBS" all-gcc
       make -j"$JOBS" all-target-libgcc
