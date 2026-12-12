@@ -1,0 +1,26 @@
+name: Run Makefile
+
+on:
+  workflow_dispatch: # Добавляет кнопку "Run workflow" во вкладке Actions
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Run Makefile
+        run: make
+
+      - name: Write summary to GUI
+        if: always() # Выполнится даже если make завершится с ошибкой
+        run: |
+          if [ "${{ job.status }}" == "success" ]; then
+            echo "### ✅ Сборка успешно завершена!" >> $GITHUB_STEP_SUMMARY
+            echo "Все цели из \`Makefile\` выполнены без ошибок." >> $GITHUB_STEP_SUMMARY
+          else
+            echo "### ❌ Ошибка при выполнении сборки" >> $GITHUB_STEP_SUMMARY
+            echo "Проверьте логи шага **Run Makefile** для подробностей." >> $GITHUB_STEP_SUMMARY
+          fi
