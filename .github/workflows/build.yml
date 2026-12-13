@@ -1,4 +1,4 @@
-name: Run 
+name: Run build
 
 on:
   workflow_dispatch:
@@ -35,23 +35,30 @@ jobs:
       - name: Checkout repository
         uses: actions/checkout@v4
       
-      # - name: Install build dependencies
-      #   run: |
-      #     sudo apt-get update
-      #     sudo apt-get install -y \
-      #       bison \
-      #       flex \
-      #       libgmp-dev \
-      #       libmpc-dev \
-      #       libmpfr-dev \
-      #       texinfo
-      
-      - name: Echo params 
+      - name: Install build dependencies
         run: |
-          echo "${{ inputs.target }}"
-          echo "${{ inputs.verify_sig }}"
-          echo "${{ inputs.binutils_ver }} / ${{ inputs.binutils_args }}"
-          echo "${{ inputs.gcc_ver }} / ${{ inputs.gcc_args }}"
+          sudo apt-get update
+          sudo apt-get install -y \
+            bison \
+            flex \
+            libgmp-dev \
+            libmpc-dev \
+            libmpfr-dev \
+            texinfo
+      
+      - name: Run Makefile
+        env:
+          TARGET: ${{ inputs.target }}
+          VERIFY_SIG: ${{ inputs.verify_sig }}
+          BINUTILS_VER: ${{ inputs.binutils_ver }}
+          BINUTILS_ARGS: ${{ inputs.binutils_args }}
+          GCC_VER: ${{ inputs.gcc_ver }}
+          GCC_ARGS: ${{ inputs.gcc_args }}
+        run: |
+          for var in TARGET VERIFY_SIG BINUTILS_VER BINUTILS_ARGS GCC_VER GCC_ARGS; do
+            if [ -z "${!var}" ]; then
+              unset "$var"
+            fi
+          done
 
-      # - name: Run Makefile
-      #   run: make 
+          make
