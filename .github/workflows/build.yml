@@ -1,7 +1,31 @@
-name: Run Makefile
+name: Run 
 
 on:
-  workflow_dispatch: # Добавляет кнопку "Run workflow" во вкладке Actions
+  workflow_dispatch:
+    inputs:
+      target:
+        description: Target Triplet
+        type: string
+        required: true
+        default: 'x86_64-elf'
+      verify_sig:
+        description: Check GPG-signature
+        type: boolean
+        default: true
+      binutils_ver:
+        description: Binutils version
+        type: string
+        default: 'latest'
+      binutils_args:
+        description: Binutils config arguments
+        type: string
+      gcc_ver:
+        description: GCC version
+        type: string
+        default: 'latest'
+      gcc_args:
+        description: GCC config arguments
+        type: string
 
 jobs:
   build:
@@ -10,28 +34,24 @@ jobs:
     steps:
       - name: Checkout repository
         uses: actions/checkout@v4
-
-      - name: Install build dependencies
+      
+      # - name: Install build dependencies
+      #   run: |
+      #     sudo apt-get update
+      #     sudo apt-get install -y \
+      #       bison \
+      #       flex \
+      #       libgmp-dev \
+      #       libmpc-dev \
+      #       libmpfr-dev \
+      #       texinfo
+      
+      - name: Echo params 
         run: |
-          sudo apt-get update
-          sudo apt-get install -y \
-            bison \
-            flex \
-            libgmp-dev \
-            libmpc-dev \
-            libmpfr-dev \
-            texinfo
+          echo "${{ inputs.target }}"
+          echo "${{ inputs.verify_sig }}"
+          echo "${{ inputs.binutils_ver }} / ${{ inputs.binutils_args }}"
+          echo "${{ inputs.gcc_ver }} / ${{ inputs.gcc_args }}"
 
-      - name: Run Makefile
-        run: make
-
-      - name: Write summary to GUI
-        if: always() # Выполнится даже если make завершится с ошибкой
-        run: |
-          if [ "${{ job.status }}" == "success" ]; then
-            echo "### ✅ Сборка успешно завершена!" >> $GITHUB_STEP_SUMMARY
-            echo "Все цели из \`Makefile\` выполнены без ошибок." >> $GITHUB_STEP_SUMMARY
-          else
-            echo "### ❌ Ошибка при выполнении сборки" >> $GITHUB_STEP_SUMMARY
-            echo "Проверьте логи шага **Run Makefile** для подробностей." >> $GITHUB_STEP_SUMMARY
-          fi
+      # - name: Run Makefile
+      #   run: make 
