@@ -1,0 +1,15 @@
+name: Cross ELF Toolchain
+
+on:
+  schedule:
+    - cron: "0 4 * * 1"
+  workflow_dispatch:
+    inputs:
+      arch:
+        description: "Target arch (e.g. arm, riscv64)"
+        required: true
+        default: "arm"
+
+jobs:
+  check-and-build:
+    runs-on: ubuntu-latest
